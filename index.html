@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>那四块胎印</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; background: #eceae4; color: #1f1f1f; line-height: 1.6; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 20px 14px 40px; }
+  h1 { font-size: 26px; letter-spacing: 1px; }
+  .lead { color: #555; font-size: 14px; margin: 4px 0 14px; }
+  .card { background: #fff; border-radius: 8px; padding: 14px; border: 1px solid #d6d2c8; margin-bottom: 14px; min-width: 0; }
+  .card h2 { font-size: 15px; font-weight: 600; margin-bottom: 8px; overflow-wrap: anywhere; }
+  fieldset { border: 1px solid #e2ded3; border-radius: 6px; padding: 8px 10px 10px; min-width: 0; }
+  legend { font-size: 13px; font-weight: 600; padding: 0 4px; color: #333; }
+  .groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 8px; align-items: end; }
+  label { font-size: 12px; color: #555; display: block; overflow-wrap: anywhere; line-height: 1.35; margin-bottom: 2px; }
+  label small { color: #888; }
+  input { font: inherit; width: 100%; min-width: 0; padding: 5px 7px; border: 1px solid #bdb6a6; border-radius: 6px; background: #fff; font-variant-numeric: tabular-nums; }
+  .bad { border-color: #b3261e !important; background: #fdeeed !important; }
+  button { font: inherit; font-size: 13px; padding: 6px 11px; border-radius: 6px; border: 1px solid #2d3a4a; background: #2d3a4a; color: #fff; cursor: pointer; }
+  button.ghost { background: #fff; color: #2d3a4a; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .err { display: none; background: #fdeeed; border: 1px solid #ecb8b3; color: #8c1d16; border-radius: 8px; padding: 10px 12px; margin-bottom: 14px; overflow-wrap: anywhere; }
+  .muted { color: #666; font-size: 12px; overflow-wrap: anywhere; }
+  #big { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+  #big.ok { color: #22603a; } #big.no { color: #8c1d16; } #big.eq { color: #6b5a12; }
+  #facts { margin: 10px 0 0 18px; font-size: 13px; } #facts li { margin: 3px 0; overflow-wrap: anywhere; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: #555; margin-top: 4px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; border-radius: 2px; }
+  .chart svg { display: block; width: 100%; height: auto; }
+  .tbl { overflow-x: auto; } table.t { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 420px; font-variant-numeric: tabular-nums; }
+  table.t th, table.t td { border-bottom: 1px solid #ebe7dc; padding: 5px 6px; text-align: right; white-space: nowrap; } table.t th:first-child, table.t td:first-child { text-align: left; white-space: normal; }
+  table.t th { font-weight: 500; color: #666; }
+  .sug { display: flex; gap: 8px; align-items: center; margin: 6px 0; font-size: 13px; } .sug span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .sug button { flex: none; }
+  @media (max-width: 900px) { .groups { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) { h1 { font-size: 22px; } .g { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .viz { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 14px; align-items: start; }
+  .viz svg { display: block; width: 100%; height: auto; }
+  .strip { display: flex; height: 34px; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .strip .seg { position: relative; min-width: 0; border-right: 1px solid #fff; }
+  .strip .seg span { position: absolute; right: 2px; bottom: 1px; font-size: 10px; color: #fff; }
+  select { font: inherit; width: 100%; min-width: 0; padding: 5px 7px; border: 1px solid #bdb6a6; border-radius: 6px; background: #fff; }
+  tr.me td { font-weight: 600; background: #f7f3e8; }
+  @media (max-width: 760px) { .viz { grid-template-columns: minmax(0, 1fr); } .viz svg.car { max-width: 320px; margin: 0 auto; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>那四块胎印</h1>
+  <p class="lead">车往前冲的那股劲，全靠驱动轮压在地上那几块巴掌大的胎印推出来。起步时卡住零百的是胎印，车快了以后才轮到功率；功率加过某个数，零百一点也不会再快。填你的车，看每一段是谁在卡、功率到多少就到顶了、换四驱或换胎能快多少。</p>
+
+  <div class="card">
+    <div class="groups">
+      <fieldset><legend>车身</legend><div class="g">
+        <div><label for="m">整车加人 <small>千克</small></label><input id="m" inputmode="decimal"></div>
+        <div><label for="L">轴距 <small>米</small></label><input id="L" inputmode="decimal"></div>
+        <div><label for="h">重心高 <small>米</small></label><input id="h" inputmode="decimal"></div>
+        <div><label for="f">前轴分到的重量 <small>%</small></label><input id="f" inputmode="decimal"></div>
+        <div><label for="cda">风阻面积 CdA <small>平方米</small></label><input id="cda" inputmode="decimal"></div>
+        <div><label for="crr">滚阻系数</label><input id="crr" inputmode="decimal"></div>
+      </div></fieldset>
+      <fieldset><legend>轮胎与驱动</legend><div class="g">
+        <div><label for="drive">驱动方式</label><select id="drive"><option value="fwd">前驱</option><option value="rwd">后驱</option><option value="awd">四驱</option></select></div>
+        <div><label for="mu">轮胎抓地系数</label><input id="mu" inputmode="decimal"></div>
+        <div><label for="fx">低速最大推力 <small>千牛，0=不限</small></label><input id="fx" inputmode="decimal"></div>
+      </div>
+      <p class="muted" style="margin-top:6px">抓地系数：干燥沥青上的普通轮胎大约 0.9–1.0，性能胎 1.1 上下，湿路 0.5 左右（经验量级，不是你那条胎的实测）。</p>
+      </fieldset>
+      <fieldset><legend>动力与目标</legend><div class="g">
+        <div><label for="P">总功率 <small>千瓦</small></label><input id="P" inputmode="decimal"></div>
+        <div><label for="eta">传到轮上 <small>%</small></label><input id="eta" inputmode="decimal"></div>
+        <div><label for="vt">目标速度 <small>公里/时</small></label><input id="vt" inputmode="decimal"></div>
+      </div></fieldset>
+    </div>
+    <div class="row" id="presets"></div>
+    <p class="muted" style="margin-top:8px">默认数字是虚构的一台两吨多的后驱车，不代表任何真实车型。「低速最大推力」是电机或变速箱在起步时最多能给到轮上的推力，不知道就填 0。</p>
+  </div>
+
+  <div class="err" id="error"></div>
+
+  <div id="out">
+    <div class="card">
+      <h2>结论</h2>
+      <div id="big"></div>
+      <ul id="facts"></ul>
+    </div>
+
+    <div class="card">
+      <h2>四块胎印和每一段是谁在卡</h2>
+      <div class="viz">
+        <div id="car" class="carbox"></div>
+        <div><div id="strip"></div><div class="chart" id="chart" style="margin-top:12px"></div>
+        <p class="muted">黑线是你的车，虚线是「功率不限、只靠胎印」能有多快。蓝色横线以下胎印在卡，以上功率在卡。</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>同一台车换驱动方式</h2>
+      <div class="tbl"><table class="t" id="drv"></table></div>
+      <p class="muted" style="margin-top:6px">只换驱动方式，其他数字不动。四驱按前后轴各自刚好用满抓地算，是上限。</p>
+    </div>
+
+    <div class="card" id="tblCard">
+      <h2>逐段用时</h2>
+      <div class="tbl"><table class="t" id="tbl"></table></div>
+    </div>
+
+    <div class="card" id="sugCard">
+      <h2>改一处试试（点了直接改上面的数）</h2>
+      <div id="sugs"></div>
+    </div>
+
+    <div class="card">
+      <h2>带走</h2>
+      <div class="row">
+        <button id="dlPNG">结果卡 PNG</button><button id="dlCSV" class="ghost">逐段表 CSV</button><button id="dlMD" class="ghost">说明 MD</button><button id="dlJSON" class="ghost">备份 JSON</button>
+        <button id="reset" class="ghost">恢复默认</button>
+      </div>
+      <p class="muted" style="margin-top:8px">填的内容只存在这台设备的浏览器里，刷新后还在；不会上传。</p>
+    </div>
+
+    <div class="card">
+      <h2>这页怎么算的、不管什么</h2>
+      <p class="muted">加速时车往后「坐」：驱动力 F 会让后轴多压 F × 重心高 ÷ 轴距，前轴少压同样多。所以驱动轮最多能推：前驱 μ·前轴重 ÷ (1 + μ·重心高/轴距)，后驱 μ·后轴重 ÷ (1 − μ·重心高/轴距)，四驱 μ·整车重（前后按需分）；后驱和四驱再猛就前轮抬头，也算一道上限。<br>每个速度下驱动力 = 胎印上限、推力上限、轮上功率 ÷ 速度 三者取最小，减掉风阻 ½ × 1.2 × CdA × 速度² 和滚阻 滚阻系数 × 重量，再按牛顿第二定律积分出用时：恒力段用公式直接算，功率段用数值积分。<br>不管的：换挡、打滑控制和弹射程序、电池电量与温度掉功率、轮胎发热、坡度和风、风阻让车头变轻、起步反应时间、一英尺滚动起步这类测法差别。这是估算，不是实测，也不评价任何真实车型的成绩。</p>
+    </div>
+  </div>
+</div>
+
+  <script>
+/* 那四块胎印 · 计算核心（浏览器挂 window.AppCore，Node 用 module.exports）
+ * 问题：车的零百（0 到目标速度）到底卡在哪？起步时卡在「驱动轮那两/四块胎印能推多大的力」，
+ *       车快了以后才卡在功率。功率加到某个数以后，零百一点也不会再快。
+ * 模型（直线、平路、一维）：
+ *   载荷转移：加速时驱动力 F 让后轴多压 F·h/L、前轴少压 F·h/L（h 重心高，L 轴距；风阻按作用在重心高度算，滚阻不计入转移）。
+ *   抓地上限：前驱 F = μ·Wf/(1+μh/L)；后驱 F = μ·Wr/(1−μh/L)；四驱（前后按需分配）F = μ·W；后驱与四驱另受「前轮抬头」F ≤ Wf·L/h 限制。
+ *   每个速度下驱动力 = min(抓地上限, 推力上限, 轮上功率/速度)；净力 = 驱动力 − 风阻 ½ρ·CdA·v² − 滚阻 Crr·W。
+ *   用时 t = ∫ m/净力 dv：恒力段（抓地或推力卡住）用闭式解，功率段用 Simpson 数值积分。
+ * 默认数据是虚构的，不代表任何真实车型。 */
+(function (root) {
+  'use strict';
+  const G = 9.80665, RHO = 1.2;
+  const FIELDS = ['m', 'L', 'h', 'f', 'drive', 'mu', 'P', 'eta', 'fx', 'cda', 'crr', 'vt'];
+  const SPEC = {
+    m: ['整车加人', '千克', 300, 5000], L: ['轴距', '米', 1.5, 5], h: ['重心高', '米', 0.2, 1.5], f: ['前轴分到的重量', '%', 20, 80],
+    mu: ['轮胎抓地系数', '', 0.1, 2], P: ['总功率', '千瓦', 1, 3000], eta: ['传到轮上的比例', '%', 50, 100],
+    fx: ['低速最大推力', '千牛', 0, 100], cda: ['风阻面积 CdA', '平方米', 0, 3], crr: ['滚阻系数', '', 0, 0.05], vt: ['目标速度', '公里/时', 10, 300],
+  };
+  const DRIVES = { fwd: '前驱', rwd: '后驱', awd: '四驱' };
+  const DEFAULT = { m: '2200', L: '3', h: '0.5', f: '48', drive: 'rwd', mu: '1', P: '300', eta: '90', fx: '0', cda: '0.6', crr: '0.012', vt: '100' };
+  const PRESETS = [
+    ['默认：后驱 300 千瓦', DEFAULT],
+    ['三电机 1100 千瓦四驱', Object.assign({}, DEFAULT, { m: '2400', drive: 'awd', mu: '1.1', P: '1100', f: '50' })],
+    ['前驱家用车', { m: '1450', L: '2.7', h: '0.55', f: '61', drive: 'fwd', mu: '0.9', P: '110', eta: '88', fx: '0', cda: '0.65', crr: '0.012', vt: '100' }],
+    ['雨天湿路', Object.assign({}, DEFAULT, { mu: '0.5' })],
+    ['小功率到不了', Object.assign({}, DEFAULT, { P: '8', vt: '120' })],
+  ];
+
+  /* —— 格式 —— */
+  const group = (s) => s.replace(/^(-?\d+)/, (x) => x.replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+  const f = (v, d) => group((Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d));
+  const s2 = (v) => f(v, 2), k0 = (v) => f(v, 0), k1 = (v) => f(v, 1), pc = (v) => f(v * 100, 0) + '%';
+  const kmh = (v) => v * 3.6, ms = (v) => v / 3.6;
+  function numStr(v) { return String(+(+v).toFixed(6)); }
+
+  /* —— 解析 —— */
+  const NUM = /^\d+(\.\d+)?$/;
+  function str(v) { return v == null || typeof v === 'object' ? '' : String(v).trim(); }
+  function parse(s) {
+    const errs = [], P = {};
+    for (const k of FIELDS) {
+      const t = str(s[k]).replace(/,/g, '');
+      if (k === 'drive') { if (!DRIVES[t]) errs.push({ field: k, msg: '驱动方式要选前驱、后驱或四驱' }); else P.drive = t; continue; }
+      const [lab, unit, lo, hi] = SPEC[k];
+      if (!t) { errs.push({ field: k, msg: lab + '没填' }); continue; }
+      if (!NUM.test(t)) { errs.push({ field: k, msg: lab + '要写不带负号的数字' + (unit ? '（' + unit + '）' : '') }); continue; }
+      const v = parseFloat(t);
+      if (v < lo || v > hi) { errs.push({ field: k, msg: lab + '要在 ' + numStr(lo) + '–' + group(numStr(hi)) + (unit ? ' ' + unit : '') + ' 之间' }); continue; }
+      P[k] = v;
+    }
+    if (!errs.length && P.h >= P.L) errs.push({ field: 'h', msg: '重心高要比轴距小' });
+    return { P, errs };
+  }
+
+  /* —— 力 —— */
+  function grip(P, drive) {
+    const d = drive || P.drive, W = P.m * G, Wf = W * P.f / 100, Wr = W - Wf, k = P.h / P.L, mu = P.mu;
+    const lift = Wf / k; /* 前轮刚好离地时的驱动力 */
+    let F, by = 'grip';
+    if (d === 'fwd') F = mu * Wf / (1 + mu * k);
+    else if (d === 'rwd') F = mu * k < 1 ? mu * Wr / (1 - mu * k) : Infinity;
+    else F = mu * W;
+    if (d !== 'fwd' && F >= lift) { F = lift; by = 'lift'; }
+    return { F, by, W, Wf, Wr, k };
+  }
+  function model(P, over) {
+    const Q = Object.assign({}, P, over || {});
+    const g = grip(Q), fx = Q.fx > 0 ? Q.fx * 1000 : Infinity;
+    const Fc = Math.min(g.F, fx), lim = fx < g.F ? 'torque' : g.by; /* 恒力段被谁卡住 */
+    const Pw = Q.P * 1000 * Q.eta / 100, c = 0.5 * RHO * Q.cda, R0 = Q.crr * g.W;
+    const vstar = Pw / Fc; /* 功率开始卡的速度（米/秒） */
+    const drv = (v) => Math.min(Fc, v > 0 ? Pw / v : Infinity);
+    const net = (v) => drv(v) - c * v * v - R0;
+    return { Q, g, Fc, lim, Pw, c, R0, vstar, drv, net, m: Q.m };
+  }
+  /* 恒力段 [a,b] 的闭式用时与距离：净力 A − c v² */
+  function constSeg(M, a, b) {
+    const A = M.Fc - M.R0, c = M.c, m = M.m;
+    if (c === 0) return { t: m * (b - a) / A, x: m * (b * b - a * a) / (2 * A) };
+    const s = Math.sqrt(c / A), T = (v) => Math.atanh(v * s) / Math.sqrt(A * c), X = (v) => -(m / (2 * c)) * Math.log(1 - c * v * v / A);
+    return { t: m * (T(b) - T(a)), x: X(b) - X(a) };
+  }
+  function powSeg(M, a, b) {
+    if (b <= a) return { t: 0, x: 0 };
+    const N = 2000, hh = (b - a) / N; let st = 0, sx = 0;
+    for (let i = 0; i <= N; i++) {
+      const v = a + i * hh, w = i === 0 || i === N ? 1 : i % 2 ? 4 : 2, inv = M.m / (M.Pw / v - M.c * v * v - M.R0);
+      st += w * inv; sx += w * inv * v;
+    }
+    return { t: st * hh / 3, x: sx * hh / 3 };
+  }
+  function seg(M, a, b) {
+    const vs = M.vstar, out = { t: 0, x: 0, tc: 0 };
+    if (a < vs) { const q = constSeg(M, a, Math.min(b, vs)); out.t += q.t; out.x += q.x; out.tc = q.t; }
+    if (b > vs) { const q = powSeg(M, Math.max(a, vs), b); out.t += q.t; out.x += q.x; }
+    return out;
+  }
+  function topSpeed(M, hi) { /* 净力随速度单调递减；求净力 = 0 */
+    let lo = 0; if (M.net(hi) > 0) return Infinity;
+    for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (M.net(mid) > 0) lo = mid; else hi = mid; }
+    return lo;
+  }
+  /* 跑一次：返回用时等；到不了返回 reach:false 与最高速度 */
+  function run(P, over) {
+    const M = model(P, over), vt = ms(M.Q.vt);
+    if (M.net(0) <= 0) return { M, reach: false, stuck: true, top: 0 };
+    if (M.net(vt) <= 0) return { M, reach: false, top: topSpeed(M, vt) };
+    const r = seg(M, 0, vt);
+    return { M, reach: true, t: r.t, x: r.x, tc: r.tc, tp: r.t - r.tc };
+  }
+
+  function norm(s) { const o = {}; FIELDS.forEach((k) => { o[k] = str(s[k]); }); return o; }
+
+  /* —— 总计算 —— */
+  function calculate(s) {
+    const { P, errs } = parse(s);
+    if (errs.length) return { ok: false, errors: errs };
+    const r = run(P), M = r.M, vt = ms(P.vt);
+    if (r.stuck) return { ok: false, errors: [{ field: 'crr', msg: '起步就推不动：驱动力上限 ' + k0(M.Fc) + ' 牛 还不够滚阻 ' + k0(M.R0) + ' 牛，把抓地系数或推力上限调大、滚阻调小' }] };
+    const R = { ok: true, P, M, run: r, vt };
+    R.Psat = M.Fc * vt / (P.eta / 100) / 1000; /* 千瓦：到目标速度还卡在恒力，功率再多也不快 */
+    R.inf = M.Fc - M.R0 - M.c * vt * vt > 0 ? constSeg(M, 0, vt) : null; /* 功率不限时的用时（胎印本身能不能到） */
+    R.acc0 = (M.Fc - M.R0) / M.g.W; /* 起步加速度（g） */
+    const F0 = M.Fc; /* 起步时的驱动力，用来算胎印压力 */
+    R.loads = { f: M.g.Wf - F0 * M.g.k, r: M.g.Wr + F0 * M.g.k, df: F0 * M.g.k };
+    R.verdict = !r.reach ? 'cannot' : M.vstar >= vt ? 'flat' : 'mixed';
+    R.drives = ['fwd', 'rwd', 'awd'].map((d) => { const q = run(P, { drive: d }); return { d, Fc: q.M.Fc, lim: q.M.lim, vstar: q.M.vstar, reach: q.reach, t: q.reach ? q.t : null, top: q.reach ? null : q.top }; });
+    R.bands = bands(R);
+    R.headline = headline(R);
+    R.facts = facts(R);
+    return R;
+  }
+  function limName(l) { return l === 'torque' ? '推力上限' : l === 'lift' ? '前轮抬头' : '抓地'; }
+  function bands(R) {
+    if (!R.run.reach) return [];
+    const M = R.run.M, vt = R.P.vt, step = vt <= 60 ? 10 : vt <= 150 ? 10 : vt <= 250 ? 25 : 50, out = [];
+    let acc = 0;
+    for (let a = 0; a < vt - 1e-9; a += step) {
+      const b = Math.min(vt, a + step), q = seg(M, ms(a), ms(b)); acc += q.t;
+      const vs = kmh(M.vstar);
+      out.push({ a, b, t: q.t, cum: acc, lim: vs >= b - 1e-9 ? M.lim : vs <= a + 1e-9 ? 'power' : 'both' });
+    }
+    return out;
+  }
+
+  /* —— 文案 —— */
+  function headline(R) {
+    const P = R.P, r = R.run, M = r.M, who = DRIVES[P.drive];
+    if (!r.reach) return '到不了 ' + numStr(P.vt) + ' 公里/时：最高只到 ' + k0(kmh(r.top)) + ' 公里/时，再往上功率顶不住风阻和滚阻。';
+    const head = '0–' + numStr(P.vt) + ' 公里/时要 ' + s2(r.t) + ' 秒。';
+    if (R.verdict === 'flat') return head + '全程卡在' + limName(M.lim) + '：功率用到 ' + k0(Math.ceil(R.Psat)) + ' 千瓦就够了，你填的 ' + k0(P.P) + ' 再多也不会更快。';
+    return head + '前 ' + k0(kmh(M.vstar)) + ' 公里/时卡在' + limName(M.lim) + '，之后才轮到功率；功率加到 ' + k0(Math.ceil(R.Psat)) + ' 千瓦以后，再加一点也不快（最快 ' + s2(R.inf.t) + ' 秒）。';
+  }
+  function facts(R) {
+    const P = R.P, r = R.run, M = r.M, L = [], who = DRIVES[P.drive];
+    const dn = P.drive === 'fwd' ? '前轮' : P.drive === 'rwd' ? '后轮' : '四个轮';
+    L.push(who + '、抓地系数 ' + numStr(P.mu) + '：' + dn + '最多推 ' + k0(M.Fc) + ' 牛（起步约 ' + s2(R.acc0) + ' g）' + (M.lim === 'lift' ? '，再猛前轮就要抬头了' : M.lim === 'torque' ? '，被你填的推力上限 ' + numStr(P.fx) + ' 千牛卡住，胎印其实还能推 ' + k0(M.g.F) + ' 牛' : '') + '。');
+    L.push('起步时 ' + k0(R.loads.df / G) + ' 千克的重量从前轴挪到后轴：前轴压 ' + k0(R.loads.f / G) + '、后轴压 ' + k0(R.loads.r / G) + ' 千克' + (P.drive === 'fwd' ? '，前驱越加速前轮越轻。' : P.drive === 'rwd' ? '，后驱越加速后轮越有劲。' : '。'));
+    if (r.reach) {
+      if (R.verdict === 'mixed') L.push('轮上功率 ' + k0(M.Pw / 1000) + ' 千瓦在 ' + k0(kmh(M.vstar)) + ' 公里/时追上胎印：前面 ' + s2(r.tc) + ' 秒是胎印在卡，后面 ' + s2(r.tp) + ' 秒是功率在卡。');
+      else L.push('到 ' + numStr(P.vt) + ' 公里/时功率都还有富余：轮上功率追上胎印要到 ' + k0(kmh(M.vstar)) + ' 公里/时。');
+      L.push('功率加到 ' + k0(Math.ceil(R.Psat)) + ' 千瓦就到顶，再多零百也是 ' + s2(R.inf.t) + ' 秒' + (P.P > Math.ceil(R.Psat) ? '；你填的 ' + k0(P.P) + ' 千瓦里有 ' + k0(P.P - Math.ceil(R.Psat)) + ' 千瓦在 0–' + numStr(P.vt) + ' 里用不上。' : '。'));
+      L.push('跑完要 ' + k0(r.x) + ' 米。');
+    } else if (R.inf) L.push('胎印本身够：功率不限的话 ' + s2(R.inf.t) + ' 秒就能到。');
+    const best = R.drives.filter((d) => d.reach).sort((a, b) => a.t - b.t)[0];
+    if (best && best.d !== P.drive) L.push('同样的车换成' + DRIVES[best.d] + '：' + s2(best.t) + ' 秒' + (r.reach ? '（快 ' + s2(r.t - best.t) + ' 秒）' : '') + '。');
+    return L;
+  }
+
+  /* —— 建议：只改一项，代回重算后必须真的更快（或「试底线」时一样快） —— */
+  function suggestions(s, R) {
+    if (!R || !R.ok) return [];
+    const P = R.P, base = norm(s), out = [], r = R.run;
+    const cand = [];
+    if (r.reach) {
+      if (P.drive !== 'awd') cand.push(['drive', 'awd', '换成四驱']);
+      if (R.run.M.lim === 'grip' && P.mu + 0.1 <= 2) cand.push(['mu', numStr(Math.round((P.mu + 0.1) * 100) / 100), '换抓地更好的胎（抓地系数 +0.1）']);
+      if (P.P < R.Psat) cand.push(['P', String(Math.ceil(R.Psat)), '功率加到 ' + k0(Math.ceil(R.Psat)) + ' 千瓦（到顶）']);
+      else if (Math.ceil(R.Psat) < P.P) cand.push(['P', String(Math.ceil(R.Psat)), '试底线，功率降到 ' + k0(Math.ceil(R.Psat)) + ' 千瓦', 'same']);
+      if (P.m - 100 >= 300) cand.push(['m', numStr(P.m - 100), '减重 100 千克']);
+    } else {
+      const need = Math.ceil(ms(P.vt) * (R.run.M.c * ms(P.vt) ** 2 + R.run.M.R0) / (P.eta / 100) / 1000 * 1.25);
+      if (need <= 3000) cand.push(['P', String(need), '功率加到 ' + k0(need) + ' 千瓦']);
+      if (P.cda > 0) cand.push(['cda', numStr(Math.round(P.cda * 0.5 * 1000) / 1000), '风阻面积减半']);
+    }
+    for (const [k, v, lab, mode] of cand) {
+      if (v === base[k]) continue;
+      const st = Object.assign({}, base, { [k]: v }), R2 = calculate(st);
+      if (!R2.ok || !R2.run.reach) continue;
+      if (mode === 'same') { if (Math.abs(R2.run.t - r.t) > 0.005) continue; }
+      else if (r.reach && !(R2.run.t < r.t - 0.005)) continue;
+      out.push({ key: k, state: st, t: R2.run.t, text: lab + '：0–' + numStr(P.vt) + ' ' + (r.reach ? s2(r.t) + ' → ' : '到不了 → ') + s2(R2.run.t) + ' 秒' + (mode === 'same' ? '，一样快' : r.reach ? '，快 ' + s2(r.t - R2.run.t) + ' 秒' : '') });
+    }
+    return out;
+  }
+
+  /* —— 曲线：速度随时间（本车 / 功率不限） —— */
+  function curve(R, n) {
+    if (!R.run.reach) return [];
+    const M = R.run.M, vt = R.vt, pts = [[0, 0]]; let t = 0, last = 0;
+    for (let i = 1; i <= n; i++) { const v = vt * i / n; t += seg(M, last, v).t; last = v; pts.push([t, kmh(v)]); }
+    return pts;
+  }
+
+  /* —— 导出 —— */
+  function head() { return ['速度段（公里/时）', '这段用时（秒）', '累计（秒）', '谁在卡']; }
+  function tableRows(R) {
+    return R.bands.map((b) => [numStr(b.a) + '–' + numStr(b.b), s2(b.t), s2(b.cum), b.lim === 'power' ? '功率' : b.lim === 'both' ? limName(R.run.M.lim) + '→功率' : limName(b.lim)]);
+  }
+  function driveRows(R) {
+    return R.drives.map((d) => [DRIVES[d.d], k0(d.Fc), limName(d.lim), d.reach ? k0(Math.min(kmh(d.vstar), 9999)) : '—', d.reach ? s2(d.t) : '到不了']);
+  }
+  function csvCell(x) { x = String(x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }
+  function toCSV(R, stamp) {
+    const meta = '# 那四块胎印 导出于 ' + stamp + '（默认为虚构示例，不代表任何真实车型）';
+    const a = [head()].concat(tableRows(R)), b = [['驱动方式', '最大驱动力（牛）', '恒力段卡在', '功率接手（公里/时）', '用时（秒）']].concat(driveRows(R));
+    return '\ufeff' + [meta].concat(a.map((r) => r.map(csvCell).join(','))).concat(['']).concat(b.map((r) => r.map(csvCell).join(','))).join('\n') + '\n';
+  }
+  function toMD(R, stamp, sgs) {
+    const L = ['# 那四块胎印', '', '导出于 ' + stamp + '。默认数据是虚构示例，不代表任何真实车型。', '', '**' + R.headline + '**', ''];
+    R.facts.forEach((x) => L.push('- ' + x));
+    if (R.bands.length) { L.push('', '| ' + head().join(' | ') + ' |', '|---|---|---|---|'); tableRows(R).forEach((r) => L.push('| ' + r.join(' | ') + ' |')); }
+    L.push('', '| 驱动方式 | 最大驱动力（牛） | 恒力段卡在 | 功率接手（公里/时） | 用时（秒） |', '|---|---|---|---|---|');
+    driveRows(R).forEach((r) => L.push('| ' + r.join(' | ') + ' |'));
+    if (sgs && sgs.length) { L.push('', '## 改一处试试'); sgs.forEach((x) => L.push('- ' + x.text)); }
+    L.push('', '算法：直线平路一维模型。驱动力 = min(驱动轮抓地上限（含加速时前后载荷转移）, 推力上限, 轮上功率 ÷ 速度)，减去风阻与滚阻；恒力段闭式积分，功率段 Simpson 积分。不含换挡、打滑控制、电池掉压、起步反应、坡度与风。只是估算，不是实测。');
+    return L.join('\n') + '\n';
+  }
+  function toJSON(s, R, stamp) {
+    const o = { app: '那四块胎印', exported_at: stamp, input: norm(s) };
+    if (R && R.ok) o.result = { headline: R.headline, verdict: R.verdict, time_s: R.run.reach ? +R.run.t.toFixed(4) : null, top_kmh: R.run.reach ? null : +kmh(R.run.top).toFixed(2),
+      max_force_n: +R.run.M.Fc.toFixed(1), limited_by: R.run.M.lim, power_takes_over_kmh: +kmh(R.run.M.vstar).toFixed(2), power_cap_kw: +R.Psat.toFixed(2), fastest_s: R.inf ? +R.inf.t.toFixed(4) : null };
+    return JSON.stringify(o, null, 2);
+  }
+
+  const API = { G, RHO, FIELDS, SPEC, DRIVES, DEFAULT, PRESETS, parse, grip, model, constSeg, powSeg, seg, run, topSpeed, calculate, suggestions, curve, bands, head, tableRows, driveRows, toCSV, toMD, toJSON, f, s2, k0, k1, pc, kmh, ms, group, norm, numStr, limName };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  else root.AppCore = API;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+  </script>
+  <script>
+/* 那四块胎印 · 界面层 */
+(function () {
+  'use strict';
+  const C = window.AppCore;
+  const KEY = 'four-tire-patches:v1';
+  const NAME = '那四块胎印';
+  const FIELDS = C.FIELDS;
+  const copy = (o) => JSON.parse(JSON.stringify(o));
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const COL = { grip: '#b5651d', lift: '#8e44ad', torque: '#6b6f78', power: '#2f6db5', both: '#7a8a5a' };
+  let state = copy(C.DEFAULT);
+  let last = null, lastSg = [];
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 隐私模式忽略 */ } }
+  function load() {
+    try {
+      const o = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+      const out = {};
+      for (const k of FIELDS) { const v = o[k]; if (v != null && typeof v === 'object') return null; out[k] = v == null ? '' : String(v).slice(0, 40); }
+      return out;
+    } catch (e) { return null; }
+  }
+  function fill() { FIELDS.forEach((k) => { $(k).value = state[k]; }); }
+
+  /* 俯视图：四块胎印，面积按起步时每个轮压的重量，驱动轮上色 */
+  function carSvg(R) {
+    const P = R.P, lf = R.loads.f / 2 / C.G, lr = R.loads.r / 2 / C.G, mx = Math.max(lf, lr, 1);
+    const drv = (axle) => P.drive === 'awd' || (P.drive === 'fwd') === (axle === 'f');
+    const W = 420, H = 360;
+    let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">';
+    g += '<rect x="130" y="40" width="160" height="280" rx="46" fill="#f4f1ea" stroke="#9a9384" stroke-width="2"/>';
+    g += '<text x="210" y="30" text-anchor="middle" fill="#555">车头 ↑</text>';
+    g += '<text x="210" y="186" text-anchor="middle" fill="#777">' + esc(C.DRIVES[P.drive]) + '</text>';
+    const patch = (cx, cy, load, axle) => {
+      const s = Math.sqrt(load / mx), w = 18 + 30 * s, h = 26 + 44 * s, on = drv(axle);
+      return '<rect x="' + (cx - w / 2).toFixed(1) + '" y="' + (cy - h / 2).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="5" fill="' + (on ? COL.grip : '#cfc9bb') + '" data-patch="' + axle + '"/>' +
+        '<text x="' + (cx < 210 ? cx - w / 2 - 8 : cx + w / 2 + 8) + '" y="' + (cy + 5) + '" text-anchor="' + (cx < 210 ? 'end' : 'start') + '" fill="#333">' + C.k0(load) + ' 千克</text>';
+    };
+    g += patch(130, 95, lf, 'f') + patch(290, 95, lf, 'f') + patch(130, 265, lr, 'r') + patch(290, 265, lr, 'r');
+    g += '<text x="210" y="350" text-anchor="middle" fill="#555">起步时每个轮压多少（块越大压得越重；上色的是驱动轮）</text>';
+    return g + '</svg>';
+  }
+  function stripHtml(R) {
+    if (!R.bands.length) return '<p class="muted">到不了目标速度，没有分段。</p>';
+    const tot = R.run.t;
+    let h = '<div class="strip">';
+    R.bands.forEach((b) => { h += '<div class="seg" data-lim="' + b.lim + '" style="flex:' + b.t.toFixed(4) + ' 1 0;background:' + COL[b.lim] + '" title="' + b.a + '–' + b.b + '：' + C.s2(b.t) + ' 秒"><span>' + b.b + '</span></div>'; });
+    h += '</div><div class="legend"><span><i style="background:' + COL[R.run.M.lim] + '"></i>卡在' + C.limName(R.run.M.lim) + '</span><span><i style="background:' + COL.both + '"></i>这一段里换手</span><span><i style="background:' + COL.power + '"></i>卡在功率</span><span>条长按秒数，共 ' + C.s2(tot) + ' 秒；格子上的数是这段结束时的公里/时</span></div>';
+    return h;
+  }
+  function chartSvg(R) {
+    const cv = C.curve(R, 60);
+    if (!cv.length) return '<p class="muted">到不了目标速度，没有曲线。</p>';
+    const M = R.run.M, inf = R.inf, vt = R.P.vt;
+    const W = 960, H = 300, L = 56, Rt = 20, T = 18, B = 40, w = W - L - Rt, h = H - T - B;
+    const tmax = cv[cv.length - 1][0] * 1.05, x = (t) => L + t / tmax * w, y = (v) => T + h - v / (vt * 1.08) * h;
+    let g = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="13">';
+    const vs = vt <= 120 ? 20 : vt <= 200 ? 40 : 50;
+    for (let v = 0; v <= vt + 1e-9; v += vs) g += '<line x1="' + L + '" x2="' + (L + w) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#ece8dd"/><text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" fill="#777">' + v + '</text>';
+    const ts = tmax <= 6 ? 1 : tmax <= 15 ? 2 : tmax <= 40 ? 5 : tmax <= 120 ? 20 : 60;
+    for (let t = 0; t <= tmax; t += ts) g += '<text x="' + x(t) + '" y="' + (T + h + 18) + '" text-anchor="middle" fill="#777">' + t + '</text>';
+    g += '<text x="' + (L + w) + '" y="' + (H - 4) + '" text-anchor="end" fill="#555">秒 →</text><text x="4" y="12" fill="#555">公里/时</text>';
+    if (inf) g += '<line x1="' + x(0) + '" y1="' + y(0) + '" x2="' + x(inf.t).toFixed(1) + '" y2="' + y(vt).toFixed(1) + '" stroke="#999" stroke-width="2" stroke-dasharray="6 4"/>';
+    const vk = C.kmh(M.vstar);
+    g += '<polyline fill="none" stroke="#1f1f1f" stroke-width="2.5" points="' + cv.map(([t, v]) => x(t).toFixed(1) + ',' + y(v).toFixed(1)).join(' ') + '"/>';
+    if (vk < vt) { g += '<line x1="' + L + '" x2="' + (L + w) + '" y1="' + y(vk) + '" y2="' + y(vk) + '" stroke="' + COL.power + '" stroke-dasharray="3 3"/><text x="' + (L + 6) + '" y="' + (y(vk) - 6) + '" fill="' + COL.power + '">' + C.k0(vk) + ' 公里/时起功率接手</text>'; }
+    g += '<text x="' + (x(cv[cv.length - 1][0]) - 6) + '" y="' + (y(vt) - 8) + '" text-anchor="end" fill="#1f1f1f" font-weight="600">' + C.s2(R.run.t) + ' 秒</text>';
+    if (inf && inf.t < R.run.t - 0.005) g += '<text x="' + (L + 6) + '" y="' + (T + 12) + '" fill="#777">虚线：功率不限 ' + C.s2(inf.t) + ' 秒</text>';
+    return g + '</svg>';
+  }
+  function table(R) {
+    let h = '<tr>' + C.head().map((x) => '<th>' + esc(x) + '</th>').join('') + '</tr>';
+    C.tableRows(R).forEach((row) => { h += '<tr>' + row.map((c) => '<td>' + esc(c) + '</td>').join('') + '</tr>'; });
+    return h;
+  }
+  function drives(R) {
+    let h = '<tr><th>驱动方式</th><th>最大驱动力（牛）</th><th>恒力段卡在</th><th>功率接手（公里/时）</th><th>用时（秒）</th></tr>';
+    C.driveRows(R).forEach((row, i) => { h += '<tr' + (R.drives[i].d === R.P.drive ? ' class="me"' : '') + '>' + row.map((c) => '<td>' + esc(c) + '</td>').join('') + '</tr>'; });
+    return h;
+  }
+  function showErrors(errs) {
+    const e = $('error');
+    FIELDS.forEach((k) => $(k).classList.toggle('bad', errs.some((x) => x.field === k)));
+    if (!errs.length) { e.style.display = 'none'; e.textContent = ''; return; }
+    e.style.display = 'block';
+    e.textContent = errs.slice(0, 4).map((x) => x.msg).join('；') + (errs.length > 4 ? '；还有 ' + (errs.length - 4) + ' 处' : '');
+  }
+  function update() {
+    save();
+    const R = C.calculate(state);
+    last = R;
+    if (!R.ok) { showErrors(R.errors); $('out').style.display = 'none'; lastSg = []; return; }
+    showErrors([]);
+    $('out').style.display = '';
+    $('big').textContent = R.headline;
+    $('big').className = R.verdict === 'cannot' ? 'no' : 'ok';
+    $('facts').innerHTML = R.facts.map((f) => '<li>' + esc(f) + '</li>').join('');
+    $('car').innerHTML = carSvg(R);
+    $('strip').innerHTML = stripHtml(R);
+    $('chart').innerHTML = chartSvg(R);
+    $('tbl').innerHTML = table(R);
+    $('tblCard').style.display = R.bands.length ? '' : 'none';
+    $('drv').innerHTML = drives(R);
+    lastSg = C.suggestions(state, R);
+    $('sugCard').style.display = lastSg.length ? '' : 'none';
+    $('sugs').innerHTML = lastSg.map((s, i) => '<div class="sug"><span>' + esc(s.text) + '</span><button type="button" data-sg="' + i + '">照这样改</button></div>').join('');
+  }
+
+  /* —— 导出 —— */
+  function stamp() { const d = new Date(), p = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
+  function dl(name, blob) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  function wrap(ctx, text, maxW, maxLines) {
+    const out = []; let line = '', cut = false;
+    for (const ch of String(text)) {
+      if (ctx.measureText(line + ch).width > maxW && line) {
+        if (out.length + 1 === maxLines) { cut = true; line += ch; break; }
+        let carry = ch;
+        const tail = /[0-9][0-9.,:%–]*$|.$/u.exec(line)[0];
+        if ((/[0-9.,:%–]/.test(ch) || /[、，。：；）」！？,.)]/.test(ch)) && tail.length < line.length && (/[0-9]/.test(tail) || !/[0-9.,:%]/.test(ch))) { carry = tail + ch; line = line.slice(0, -tail.length); }
+        const op = /[（「(]$/.exec(line); if (op) { line = line.slice(0, -1); carry = op[0] + carry; }
+        out.push(line.replace(/\s+$/, '')); line = carry.replace(/^\s+/, '');
+      } else line += ch;
+    }
+    if (cut) { let l = line; while (l && ctx.measureText(l + '…').width > maxW) l = l.slice(0, -1); out.push(l + '…'); }
+    else if (line) out.push(line);
+    return out;
+  }
+  function card(R) {
+    /* 建议要用原始输入串（千分位等）才与页面同口径 */
+    const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), P = R.P, F = '"PingFang SC","Microsoft YaHei",sans-serif';
+    g.fillStyle = '#eceae4'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#1f1f1f'; g.font = '700 56px ' + F; g.fillText(NAME, 64, 112);
+    g.fillStyle = '#555'; g.font = '26px ' + F;
+    g.fillText(C.DRIVES[P.drive] + ' · ' + C.k0(P.m) + ' 千克 · ' + C.k0(P.P) + ' 千瓦 · 抓地系数 ' + C.numStr(P.mu) + ' · 0–' + C.numStr(P.vt) + ' 公里/时', 64, 158);
+    let y = 214;
+    g.fillStyle = R.verdict === 'cannot' ? '#8c1d16' : '#1f1f1f'; g.font = '600 32px ' + F;
+    const hl = wrap(g, R.headline, W - 128, 3); hl.forEach((l, i) => g.fillText(l, 64, y + i * 46)); y += hl.length * 46 + 10;
+    /* 四块胎印 */
+    const lf = R.loads.f / 2 / C.G, lr = R.loads.r / 2 / C.G, mx = Math.max(lf, lr, 1);
+    const drv = (a) => P.drive === 'awd' || (P.drive === 'fwd') === (a === 'f');
+    const cx0 = 64, cy0 = y + 10, bw = 300, bh = 400;
+    g.fillStyle = '#f4f1ea'; g.strokeStyle = '#9a9384'; g.lineWidth = 3; g.beginPath(); g.roundRect ? g.roundRect(cx0 + 70, cy0, 160, bh, 50) : g.rect(cx0 + 70, cy0, 160, bh); g.fill(); g.stroke();
+    g.fillStyle = '#777'; g.font = '22px ' + F; g.textAlign = 'center'; g.fillText('车头 ↑', cx0 + 150, cy0 - 8); g.fillText(C.DRIVES[P.drive], cx0 + 150, cy0 + bh / 2 + 8); g.textAlign = 'left';
+    [[cx0 + 70, cy0 + 80, lf, 'f'], [cx0 + 230, cy0 + 80, lf, 'f'], [cx0 + 70, cy0 + bh - 80, lr, 'r'], [cx0 + 230, cy0 + bh - 80, lr, 'r']].forEach(([x, yy, l, a]) => {
+      const s = Math.sqrt(l / mx), w = 24 + 36 * s, h = 36 + 56 * s; g.fillStyle = drv(a) ? COL.grip : '#cfc9bb'; g.fillRect(x - w / 2, yy - h / 2, w, h);
+    });
+    g.fillStyle = '#333'; g.font = '22px ' + F;
+    g.fillText('前轮各 ' + C.k0(lf) + ' 千克', cx0, cy0 + bh + 36); g.fillText('后轮各 ' + C.k0(lr) + ' 千克', cx0, cy0 + bh + 66);
+    /* 右侧：关键读数 */
+    let ry = cy0 + 20; const rx = 420;
+    const kv = (a, b) => { g.fillStyle = '#666'; g.font = '24px ' + F; g.fillText(a, rx, ry); g.fillStyle = '#1f1f1f'; g.font = '700 40px ' + F; g.fillText(b, rx, ry + 46); ry += 104; };
+    if (R.run.reach) {
+      kv('0–' + C.numStr(P.vt) + ' 公里/时', C.s2(R.run.t) + ' 秒');
+      kv('胎印卡到', R.verdict === 'flat' ? '全程' : C.k0(C.kmh(R.run.M.vstar)) + ' 公里/时');
+      kv('功率到顶', C.k0(Math.ceil(R.Psat)) + ' 千瓦');
+      kv('功率不限最快', C.s2(R.inf.t) + ' 秒');
+    } else { kv('最高速度', C.k0(C.kmh(R.run.top)) + ' 公里/时'); kv('驱动力上限', C.k0(R.run.M.Fc) + ' 牛'); }
+    y = cy0 + bh + 140;
+    /* 分段条 */
+    if (R.bands.length) {
+      g.fillStyle = '#1f1f1f'; g.font = '600 26px ' + F; g.fillText('每 ' + (R.bands[0].b - R.bands[0].a) + ' 公里/时一段，条长按秒数', 64, y); y += 16;
+      let xx = 64; const sw = W - 128;
+      R.bands.forEach((b) => { const ww = b.t / R.run.t * sw; g.fillStyle = COL[b.lim]; g.fillRect(xx, y, ww - 2, 44); xx += ww; });
+      y += 74; g.font = '21px ' + F; let lx = 64;
+      [[COL[R.run.M.lim], '卡在' + C.limName(R.run.M.lim)], [COL.both, '这段里换手'], [COL.power, '卡在功率']].forEach(([c, t]) => { g.fillStyle = c; g.fillRect(lx, y - 16, 16, 16); g.fillStyle = '#555'; g.fillText(t, lx + 22, y); lx += 44 + g.measureText(t).width; });
+      y += 60;
+    }
+    /* 三种驱动 */
+    g.fillStyle = '#1f1f1f'; g.font = '600 26px ' + F; g.fillText('同一台车换驱动方式', 64, y); y += 42;
+    g.font = '24px ' + F;
+    R.drives.forEach((d) => { g.fillStyle = d.d === P.drive ? '#1f1f1f' : '#555'; g.font = (d.d === P.drive ? '600 ' : '') + '24px ' + F; g.fillText(C.DRIVES[d.d] + (d.d === P.drive ? '（现在）' : ''), 64, y); g.textAlign = 'right'; g.fillText('最多推 ' + C.k0(d.Fc) + ' 牛    ' + (d.reach ? C.s2(d.t) + ' 秒' : '到不了'), W - 64, y); g.textAlign = 'left'; y += 38; });
+    const sg = lastSg.slice(0, 3);
+    if (sg.length && y < H - 260) {
+      y += 30; g.fillStyle = '#1f1f1f'; g.font = '600 26px ' + F; g.fillText('改一处试试', 64, y); y += 6; g.font = '23px ' + F; g.fillStyle = '#333';
+      for (const x of sg) { for (const l of wrap(g, '· ' + x.text, W - 128, 2)) { y += 34; g.fillText(l, 64, y); } if (y > H - 150) break; }
+    }
+    g.fillStyle = '#777'; g.font = '20px ' + F;
+    wrap(g, '直线平路的估算：抓地系数、重心高、风阻都是自己填的，默认例子是虚构的，不代表任何真实车型；不含换挡、打滑控制、电池掉压。', W - 128, 2).forEach((l, i) => g.fillText(l, 64, H - 74 + i * 28));
+    return cv;
+  }
+  function bind() {
+    FIELDS.forEach((k) => $(k).addEventListener(k === 'drive' ? 'change' : 'input', () => { state[k] = $(k).value; update(); }));
+    $('sugs').addEventListener('click', (e) => { const b = e.target.closest('button[data-sg]'); if (!b) return; const s = lastSg[+b.getAttribute('data-sg')]; if (!s) return; state = copy(s.state); fill(); update(); });
+    $('presets').innerHTML = C.PRESETS.map((p, i) => '<button type="button" class="ghost" data-pre="' + i + '">' + esc(p[0]) + '</button>').join('');
+    $('presets').addEventListener('click', (e) => { const b = e.target.closest('button[data-pre]'); if (!b) return; state = copy(C.PRESETS[+b.getAttribute('data-pre')][1]); fill(); update(); });
+    $('reset').addEventListener('click', () => { state = copy(C.DEFAULT); fill(); update(); });
+    $('dlPNG').addEventListener('click', () => { if (!last || !last.ok) return; card(last).toBlob((b) => dl(NAME + '-1080x1350.png', b), 'image/png'); });
+    $('dlCSV').addEventListener('click', () => { if (!last || !last.ok) return; dl(NAME + '.csv', new Blob([C.toCSV(last, stamp())], { type: 'text/csv;charset=utf-8' })); });
+    $('dlMD').addEventListener('click', () => { if (!last || !last.ok) return; dl(NAME + '.md', new Blob([C.toMD(last, stamp(), lastSg)], { type: 'text/markdown;charset=utf-8' })); });
+    $('dlJSON').addEventListener('click', () => { dl(NAME + '-备份.json', new Blob([C.toJSON(state, last, stamp())], { type: 'application/json' })); });
+  }
+  window.__ex = { state: () => copy(state), last: () => (last && last.ok ? last.headline : null), DEFAULT: C.DEFAULT, presets: C.PRESETS };
+  const saved = load();
+  if (saved) state = saved;
+  fill(); bind(); update();
+})();
+
+  </script>
+</body>
+</html>
